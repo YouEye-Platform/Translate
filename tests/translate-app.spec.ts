@@ -1,10 +1,10 @@
 /**
  * YE-App-Translate Smoke Tests v0.2.13.1
  *
- * Tests install + core functionality of the Translate app on mikevm.
+ * Tests install + core functionality of the Translate app on a test box.
  *
  * Prerequisites:
- * - mikevm running (192.168.31.202), CP on 0.2.13.1
+ * - a test box running the Control Panel
  * - Market Translate manifest deployed
  *
  * Run:
@@ -15,7 +15,8 @@ import { test, expect, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const DOMAIN = 'mikevm.test';
+const DOMAIN = process.env.BOX_DOMAIN ?? 'example.test';
+const ADMIN_USER = process.env.BOX_ADMIN ?? 'admin';
 const CP_URL = `https://control.${DOMAIN}`;
 const TRANSLATE_URL = `https://translate.${DOMAIN}`;
 const SS_DIR = path.join(__dirname, '..', 'screenshots');
@@ -42,10 +43,10 @@ async function loginToCP(page: Page): Promise<void> {
     console.log('  Using identity SSO flow');
 
     // Username step
-    // CP admin username = VM name (mikevm), password = tester123
+    // The test box's admin account (BOX_ADMIN), password tester123
     const usernameInput = page.locator('input[name="uidField"], #id_uid_field, input[type="text"]').first();
     await usernameInput.waitFor({ timeout: 20000 });
-    await usernameInput.fill('mikevm');
+    await usernameInput.fill(ADMIN_USER);
     await ss(page, 'login-02-username-filled');
 
     // Click Continue/Next
@@ -76,7 +77,7 @@ async function loginToCP(page: Page): Promise<void> {
   } else {
     // PAM login form (used when accessing CP via IP, not subdomain)
     console.log('  Using PAM login form');
-    await page.fill('input[name="username"], input[type="text"]', 'mikevm');
+    await page.fill('input[name="username"], input[type="text"]', ADMIN_USER);
     await page.fill('input[name="password"], input[type="password"]', 'tester123');
     await page.click('button[type="submit"]');
   }
@@ -203,7 +204,7 @@ test('05 - SSO login to Translate app', async ({ page }) => {
 
     const usernameInput = page.locator('input[name="uidField"], #id_uid_field, input[type="text"]').first();
     await usernameInput.waitFor({ timeout: 20000 });
-    await usernameInput.fill('mikevm');
+    await usernameInput.fill(ADMIN_USER);
     await page.locator('button[type="submit"]').first().click();
     await page.waitForTimeout(2000);
     await ss(page, '05b-sso-after-username');
@@ -239,7 +240,7 @@ test('06 - Translation: Hello World en→de', async ({ page }) => {
     console.log('  Redirected to identity SSO');
     const usernameInput = page.locator('input[name="uidField"], #id_uid_field, input[type="text"]').first();
     await usernameInput.waitFor({ timeout: 20000 });
-    await usernameInput.fill('mikevm');
+    await usernameInput.fill(ADMIN_USER);
     await page.locator('button[type="submit"]').first().click();
     await page.waitForTimeout(2000);
     await ss(page, '06-sso-after-username');
@@ -286,7 +287,7 @@ test('07 - Swap languages button', async ({ page }) => {
   if (!page.url().includes(`translate.${DOMAIN}`)) {
     const usernameInput = page.locator('input[name="uidField"], input[type="text"]').first();
     if (await usernameInput.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await usernameInput.fill('mikevm');
+      await usernameInput.fill(ADMIN_USER);
       await page.locator('button[type="submit"]').first().click();
       await page.waitForTimeout(2000);
       await page.locator('input[type="password"]').first().fill('tester123');
@@ -323,7 +324,7 @@ test('08 - History page loads', async ({ page }) => {
   if (!page.url().includes(`translate.${DOMAIN}`)) {
     const usernameInput = page.locator('input[name="uidField"], input[type="text"]').first();
     if (await usernameInput.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await usernameInput.fill('mikevm');
+      await usernameInput.fill(ADMIN_USER);
       await page.locator('button[type="submit"]').first().click();
       await page.waitForTimeout(2000);
       await page.locator('input[type="password"]').first().fill('tester123');
@@ -346,7 +347,7 @@ test('09 - Saved page loads', async ({ page }) => {
   if (!page.url().includes(`translate.${DOMAIN}`)) {
     const usernameInput = page.locator('input[name="uidField"], input[type="text"]').first();
     if (await usernameInput.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await usernameInput.fill('mikevm');
+      await usernameInput.fill(ADMIN_USER);
       await page.locator('button[type="submit"]').first().click();
       await page.waitForTimeout(2000);
       await page.locator('input[type="password"]').first().fill('tester123');
