@@ -8,7 +8,7 @@ import Link from "next/link";
  * Right: Home, AppDrawer, NotificationBell, UserMenu
  */
 
-import { Languages } from "lucide-react";
+import { BookOpen, Languages, Settings } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 
 function kebabToPascal(s: string): string {
@@ -23,7 +23,7 @@ import { NotificationBell } from "./notification-bell";
 import { UserMenu } from "./user-menu";
 import { HomeButton } from "./home-button";
 import { BrandedAppTitle } from "./branded-app-title";
-import { MobileAccountSheet } from "./mobile-account-sheet";
+import { PhoneBar } from "./phone-bar";
 
 export async function TranslateHeader() {
   const translateInterface = await getInterfaceTranslations("interface");
@@ -103,7 +103,7 @@ export async function TranslateHeader() {
 
   return (
     <>
-      <header className="ye-mobile-top-header sticky top-0 z-50 grid h-14 grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] items-center gap-3 border-b border-border/40 bg-background/95 px-4 backdrop-blur-md">
+      <header className="ye-mobile-top-header sticky top-0 z-50 grid h-14 max-[640px]:h-12 grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] items-center gap-3 border-b border-border/40 bg-background/95 px-4 backdrop-blur-md">
         <Link
           href="/"
           className="flex min-w-0 items-center justify-start gap-2 font-semibold text-foreground hover:text-foreground/80 transition-colors"
@@ -136,24 +136,21 @@ export async function TranslateHeader() {
         </div>
       </header>
 
-      <div className="ye-mobile-shell-only fixed inset-x-0 bottom-0 z-50 items-center gap-2 border-t border-border/60 bg-background/95 px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-xl">
-        <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-          <Link href="/" className="inline-flex h-12 min-w-12 items-center justify-center rounded-2xl px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" prefetch={false}>{translateInterface("m8fe147696fbf")}</Link>
-          <a href="/saved" className="inline-flex h-12 min-w-12 items-center justify-center rounded-2xl px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">{translateInterface("mb5c120b316c2")}</a>
-          <Link href="/settings" className="inline-flex h-12 min-w-12 items-center justify-center rounded-2xl px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" prefetch={false}>{translateInterface("m74a883a037bc")}</Link>
-        </nav>
-        <MobileAccountSheet
-          username={user.username ?? user.name ?? ""}
-          email={user.email ?? ""}
-          isAdmin={user.is_admin ?? false}
-          avatarUrl={headerConfig?.user?.avatar_url}
-          initialCount={unreadCount}
-          uiBaseUrl={uiBaseUrl}
-          platformItems={platformItems}
-          appItems={appItems}
-        />
-      </div>
-      <div className="ye-mobile-shell-spacer" aria-hidden="true" />
+      <PhoneBar
+        places={[
+          { label: translateInterface("uxText"), href: "/", icon: <Languages /> },
+          { label: translateInterface("mb5c120b316c2"), href: "/saved", icon: <BookOpen /> },
+          { label: translateInterface("m74a883a037bc"), href: "/settings", icon: <Settings /> },
+        ]}
+        username={user.name ?? user.username ?? ""}
+        email={user.email ?? ""}
+        isAdmin={user.is_admin ?? false}
+        avatarUrl={headerConfig?.user?.avatar_url}
+        initialCount={unreadCount}
+        uiBaseUrl={uiBaseUrl}
+        platformItems={platformItems}
+        appSettingsUrl={appSettingsUrl}
+      />
     </>
   );
 }
