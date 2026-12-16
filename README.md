@@ -8,6 +8,7 @@ Translate runs as a native YouEye app. It provides a focused translation interfa
 
 ## Features
 
+- Text you translate is sent to the MyMemory online translation service
 - Text translation between common languages
 - Automatic language detection
 - Translation history and saved phrases
@@ -44,7 +45,7 @@ pnpm install
 pnpm dev
 ```
 
-The app uses Next.js 16, TypeScript, Tailwind CSS, MyMemory translation data, and YouEye's native app surface contract.
+The app uses Next.js 16, TypeScript, Tailwind CSS and YouEye's native app surface contract. Text you translate is sent to the MyMemory online translation service (`src/lib/translate/mymemory.ts`).
 
 ## Build and release checks
 
