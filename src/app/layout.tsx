@@ -2,12 +2,11 @@ import { getTranslations as getInterfaceTranslations } from "next-intl/server";
 import { localeDirection } from "@/lib/locale";
 import { getAppLocale } from "@/i18n/runtime";
 import { LocaleRefresh } from "@/components/locale-refresh";
-import { InstallBanner } from "@/components/pwa/install-banner";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import "./globals.css";
-import { getSession } from "@/lib/auth";
+import { getPageSession } from "@/lib/auth/page-session";
 import { createApiClient } from "@/lib/api";
 
 const api = createApiClient("ye-translate");
@@ -17,9 +16,6 @@ import {
   generateThemeStyle,
   generateSystemThemeScript,
 } from "@/lib/theme";
-import { TranslateHeader } from "@/components/layout/translate-header";
-import { TranslateNavigation } from "@/components/layout/translate-navigation";
-import { LaunchRequirementsBanner } from "@/components/launch-requirements-banner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const translateInterface = await getInterfaceTranslations("interface");
@@ -42,20 +38,21 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * The root layout: the page itself, its look and its language, for every route. The header, the app's places and
+ * the phone's bar are the app pages' own (`(app)/layout.tsx`): the embeds (`/embed/…`) are outside that group, so
+ * the server sends them without those and without the overlay frames the header's buttons load.
+ */
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession("ye-translate").catch(() => null);
+  const session = await getPageSession("ye-translate").catch(() => null);
 
   let headerConfig = null;
-  let launchRequirements = null;
   if (session) {
-    [headerConfig, launchRequirements] = await Promise.all([
-      api.fetchHeaderConfig(session.userId),
-      api.getLaunchRequirements(session.userId),
-    ]);
+    headerConfig = await api.fetchHeaderConfig(session.userId);
   }
 
   const cssVariables = getThemeCSSVariables(headerConfig);
@@ -83,13 +80,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <LocaleRefresh locale={locale} endpoint="/api/locale" />
-          {session && <TranslateHeader />}
-          {session && <LaunchRequirementsBanner appName="Translate" requirements={launchRequirements} />}
-          <div className={session ? "translation-app-layout" : undefined}>
-            {session && <TranslateNavigation />}
-            <main className="min-w-0">{children}</main>
-          </div>
-          <InstallBanner appName="Translate" />
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>
